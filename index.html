@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mosston's Spectrum of Teaching Styles</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #592A8A 0%, #41215E 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #41215E 0%, #592A8A 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .tabs {
+            display: flex;
+            background: #f5f5f5;
+            border-bottom: 3px solid #592A8A;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            border: none;
+            background: none;
+            font-size: 1em;
+        }
+        
+        .tab:hover {
+            background: #e0e0e0;
+        }
+        
+        .tab.active {
+            background: white;
+            color: #592A8A;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .spectrum-visual {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .spectrum-item {
+            padding: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-left: 5px solid;
+        }
+        
+        .spectrum-item:hover {
+            transform: translateX(10px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .style-a { background: #ffe5e5; border-color: #ff6b6b; }
+        .style-b { background: #fff4e5; border-color: #ffa94d; }
+        .style-c { background: #fffae5; border-color: #ffd93d; }
+        .style-d { background: #f0ffe5; border-color: #95d471; }
+        .style-e { background: #e5fff4; border-color: #51cf66; }
+        .style-f { background: #e5f9ff; border-color: #4dabf7; }
+        .style-g { background: #f0e5ff; border-color: #845ef7; }
+        .style-h { background: #ffe5f9; border-color: #e64980; }
+        .style-i { background: #ffe5ec; border-color: #f06595; }
+        .style-j { background: #fff0e5; border-color: #ff922b; }
+        
+        .style-detail {
+            margin-top: 10px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            display: none;
+        }
+        
+        .style-detail.show {
+            display: block;
+        }
+        
+        .quiz-question {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .quiz-option {
+            padding: 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .quiz-option:hover {
+            border-color: #592A8A;
+            background: #f8f3fc;
+        }
+        
+        .quiz-option.selected {
+            border-color: #592A8A;
+            background: #ede5f5;
+        }
+        
+        .quiz-option.correct {
+            border-color: #51cf66;
+            background: #d3f9d8;
+        }
+        
+        .quiz-option.incorrect {
+            border-color: #ff6b6b;
+            background: #ffe0e0;
+        }
+        
+        .feedback {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 5px;
+            display: none;
+        }
+        
+        .feedback.show {
+            display: block;
+        }
+        
+        .feedback.correct {
+            background: #d3f9d8;
+            border-left: 5px solid #51cf66;
+        }
+        
+        .feedback.incorrect {
+            background: #ffe0e0;
+            border-left: 5px solid #ff6b6b;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            background: #592A8A;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn:hover {
+            background: #41215E;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(89, 42, 138, 0.4);
+        }
+        
+        .btn:disabled {
+            background: #ced4da;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .worksheet {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .value-orientation {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .value-orientation h4 {
+            color: #592A8A;
+            margin-bottom: 10px;
+        }
+        
+        textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 5px;
+            font-family: inherit;
+            font-size: 1em;
+            margin-top: 10px;
+            resize: vertical;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #592A8A;
+        }
+        
+        .info-box {
+            background: #f8f3fc;
+            border-left: 5px solid #592A8A;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        
+        .spectrum-arrow {
+            text-align: center;
+            margin: 20px 0;
+            font-size: 1.5em;
+            color: #592A8A;
+        }
+        
+        h2 {
+            color: #41215E;
+            margin-bottom: 15px;
+        }
+        
+        h3 {
+            color: #592A8A;
+            margin: 20px 0 10px 0;
+        }
+        
+        .score-display {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #592A8A 0%, #77216F 100%);
+            color: white;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Mosston's Spectrum of Teaching Styles</h1>
+            <p>Exploring the Continuum from Teacher-Directed to Learner-Centered Instruction</p>
+        </header>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('overview')">Overview</button>
+            <button class="tab" onclick="showTab('styles')">The 10 Styles</button>
+            <button class="tab" onclick="showTab('quiz')">Practice Quiz</button>
+            <button class="tab" onclick="showTab('worksheet')">Value Orientation Connection</button>
+        </div>
+        
+        <div class="content">
+            <!-- Overview Tab -->
+            <div id="overview" class="tab-content active">
+                <h2>Understanding the Spectrum</h2>
+                <p>Mosston's Spectrum of Teaching Styles provides a framework for understanding the relationship between teacher and learner in physical education. Developed by Muska Mosston in 1966, the Spectrum organizes teaching styles based on who makes decisions during the learning process.</p>
+                
+                <div class="info-box">
+                    <strong>Key Principle:</strong> The Spectrum is organized around decision-making in three phases:
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li><strong>Pre-impact:</strong> Decisions made before teaching (planning, objectives, organization)</li>
+                        <li><strong>Impact:</strong> Decisions made during teaching (performance and execution)</li>
+                        <li><strong>Post-impact:</strong> Decisions made after teaching (assessment, feedback)</li>
+                    </ul>
+                </div>
+                
+                <h3>The Continuum</h3>
+                <p>The Spectrum moves from Style A (most teacher-directed) to Style J (most learner-centered). Each style has specific learning intentions and appropriate contexts for use.</p>
+                
+                <div class="spectrum-arrow">
+                    <div>⬅ Teacher-Directed &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Learner-Centered ➡</div>
+                </div>
+                
+                <div class="info-box">
+                    <strong>Important Note:</strong> No single style is "best." Effective teachers develop versatility across the spectrum to match learning objectives, student needs, and contextual factors. Your value orientation may naturally draw you toward certain styles, but professional growth requires expanding your repertoire.
+                </div>
+                
+                <h3>Why This Matters for Elementary PE</h3>
+                <p>Elementary students (K-5) are at critical developmental stages. Understanding teaching styles helps you:</p>
+                <ul style="margin-left: 20px; margin-top: 10px;">
+                    <li>Match instruction to developmental readiness</li>
+                    <li>Build fundamental motor skills systematically</li>
+                    <li>Foster age-appropriate independence and decision-making</li>
+                    <li>Create inclusive learning environments</li>
+                    <li>Address diverse learning needs within one lesson</li>
+                </ul>
+            </div>
+            
+            <!-- Styles Tab -->
+            <div id="styles" class="tab-content">
+                <h2>The 10 Teaching Styles</h2>
+                <p style="margin-bottom: 20px;">Click each style to learn more about its characteristics and applications:</p>
+                
+                <div class="spectrum-visual">
+                    <div class="spectrum-item style-a" onclick="toggleDetail('detail-a')">
+                        <strong>Style A: Command</strong> - Teacher makes all decisions
+                        <div id="detail-a" class="style-detail">
+                            <strong>Learning Intentions:</strong> Physical motor skill acquisition<br>
+                            <strong>Decision-Making:</strong> Teacher controls pre-impact, impact, and post-impact<br>
+                            <strong>Example:</strong> Performing a somersault on a trampoline with exact specifications<br>
+                            <strong>Best For:</strong> Safety-critical skills, large group management, precision learning
+                        </div>
+                    </div>
+                    
+                    <div class="spectrum-item style-b" onclick="toggleDetail('detail-b')">
+                        <strong>Style B: Practice</strong> - Students carry out teacher-prescribed tasks
+                        <div id="detail-b" class="style-detail">
+                            <strong>Learning Intentions:</strong> Physical motor skill development<br>
+                            <strong>Decision-Making:</strong> Students make decisions during impact phase (pace, location)<br>
+                            <strong>Example:</strong> Groups of four practice the "dig" in volleyball at stations<br>
+                            <strong>Best For:</strong> Skill refinement, differentiated practice time, station work
+                        </div>
+                    </div>
+                    
+                    <div class="spectrum-item style-c" onclick="toggleDetail('detail-c')">
+                        <strong>Style C: Reciprocal</strong> - Students work with partners, observe & provide feedback
+                        <div id="detail-c" class="style-detail">
+                            <strong>Learning Intentions:</strong> Social (working with others), Cognitive (observing, analyzing)<br>
+                            <strong>Decision-Making:</strong> Observer makes post-impact decisions using criteria<br>
+                            <strong>Example:</strong> In pairs, practice the set shot in basketball with partner feedback<br>
+                            <strong>Best For:</strong> Peer learning, social skill development, immediate feedback
+                        </div>
+                    </div>
+                    
+                    <div class="spectrum-item style-d" onclick="toggleDetail('detail-d')">
+                        <strong>Style D: Self-Check</strong> - Students assess their own performance
+                        <div id="detail-d" class="style-detail">
+                            <strong>Learning Intentions:</strong> Social (helping others assess performance)<br>
+                            <strong>Decision-Making:</strong> Student makes post-impact decisions against criteria<br>
+                            <strong>Example:</strong> Shot put in athletics using success criteria on a teaching card<br>
+                            <strong>Best For:</strong> Self-assessment skills, independence, metacognition
+                        </div>
+                    </div>
+                    
+                    <div class="spectrum-item style-e" onclick="toggleDetail('detail-e')">
+                        <strong>Style E: Inclusion</strong> - Teacher designs multiple entry points
+                        <div id="detail-e" class="style-detail">
+                            <strong>Learning Intentions:</strong> Social (maximizing involvement, assisting others to succeed)<br>
+                            <strong>Decision-Making:</strong> Student selects appropriate difficulty level<br>
+                            <strong>Example:</strong> Hurdles set at different heights and distances<br>
+                            <strong>Best For:</strong> Differentiation, mixed ability groups, building confidence
+                        </div>
+                    </div>
+                    
+                    <div class="spectrum-item style-f" onclick="toggleDetail('detail-f')">
+                        <strong>Style F: Guided Discovery</strong> - Teacher guides students to discover target response
+                        <div id="detail-f" class="style-detail">
+                            <strong>Learning Intentions:</strong> Cognitive (discovery learning)<br>
+                            <strong>Decision-Making:</strong> Student discovers through sequential questions/tasks<br>
+                            <strong>Example:</strong> Pupils try different start positions for forward roll in gymnastics<br>
+                            <strong>Best For:</strong> Conceptual understanding, problem-solving, critical thinking
+                        </div>
+                    </div>
+                    
+                    <div class="spectrum-item style-g" onclick="toggleDetail('detail-g')">
+                        <strong>Style G: Convergent Discovery (Divergent)</strong> - Students solve problems independently
+                        <div id="detail-g" class="style-detail">
+                            <strong>Learning Intentions:</strong> Cognitive (independent thinking), Social (confidence, group work)<br>
+                            <strong>Decision-Making:</strong> Students discover solutions through reasoning<br>
+                            <strong>Example:</strong> Devise a new cooperative game using a range of equipment<br>
+                            <strong>Best For:</strong> Creative problem-solving, tactical understanding, collaboration
+                        </div>
+                    </div>
+                    
+                    <div class="spectrum-item style-h" onclick="toggleDetail('detail-h')">
+                        <strong>Style H: Divergent Production (Individual)</strong> - Multiple solutions possible
+                        <div id="detail-h" class="style-detail">
+                            <strong>Learning Intentions:</strong> Cognitive (planning)<br>
+                            <strong>Decision-Making:</strong> Student makes all decisions about content and process<br>
+                            <strong>Example:</strong> Making individual decisions about a dance routine<br>
+                            <strong>Best For:</strong> Creativity, personal expression, choreography
+                        </div>
+                    </div>
+                    
+                    <div class="spectrum-item style-i" onclick="toggleDetail('detail-i')">
+                        <strong>Style I: Learner Initiated</strong> - Student designs own learning experience
+                        <div id="detail-i" class="style-detail">
+                            <strong>Learning Intentions:</strong> Cognitive (selection & application), Social (personal & responsibility)<br>
+                            <strong>Decision-Making:</strong> Student initiates and designs learning<br>
+                            <strong>Example:</strong> Discussion with teacher about individual research topic<br>
+                            <strong>Best For:</strong> Advanced learners, independent projects, personalized learning
+                        </div>
+                    </div>
+                    
+                    <div class="spectrum-item style-j" onclick="toggleDetail('detail-j')">
+                        <strong>Style J: Self-Teaching</strong> - Complete learner independence
+                        <div id="detail-j" class="style-detail">
+                            <strong>Learning Intentions:</strong> Cognitive (understanding), Social (independence)<br>
+                            <strong>Decision-Making:</strong> Student takes full responsibility for learning<br>
+                            <strong>Example:</strong> Little application to PE in schools (more relevant to elite athletes)<br>
+                            <strong>Best For:</strong> Self-directed learning, expert performers
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quiz Tab -->
+            <div id="quiz" class="tab-content">
+                <h2>Test Your Knowledge</h2>
+                <p style="margin-bottom: 15px;"><strong>Instructions:</strong> You may take this quiz up to 2 times. Your highest score will be recorded. After completing both attempts, take a screenshot of your final score and submit it to Canvas.</p>
+                
+                <div class="score-display" id="scoreDisplay" style="display: none;">
+                    <div>Your Score: <span id="score">0</span> / <span id="total">5</span></div>
+                    <div style="margin-top: 10px; font-size: 0.9em;">Attempt <span id="attemptNumber">1</span> of 2</div>
+                    <div id="bestScore" style="margin-top: 10px; font-size: 0.9em; display: none;">Best Score: <span id="highScore">0</span> / <span id="highTotal">5</span></div>
+                </div>
+                
+                <div id="submissionInstructions" class="info-box" style="display: none; margin-bottom: 20px;">
+                    <strong>Ready to Submit for a Grade?</strong><br>
+                    1. Take a screenshot of your score above (make sure it shows your attempt number and score)<br>
+                    2. Go to Canvas and navigate to the Week 6 module<br>
+                    3. Find the "Mosston's Spectrum Quiz Submission" assignment<br>
+                    4. Upload your screenshot<br>
+                    5. In the comment box, briefly reflect: Describe one scenario from an elementary PE lesson (K-5) where you would intentionally use a specific teaching style from Mosston's Spectrum. Which style would you use and why is it appropriate for that learning objective? (3-4 sentences)
+                </div>
+                
+                <div id="quizContainer"></div>
+                
+                <button class="btn" id="submitQuiz" onclick="submitQuiz()">Submit Quiz</button>
+                <button class="btn" id="resetQuiz" onclick="resetQuiz()" style="display: none; margin-left: 10px;">Take Second Attempt</button>
+                <button class="btn" id="finalMessage" style="display: none; background: #6C6D68; cursor: default;">Quiz Complete - Submit Screenshot to Canvas</button>
+            </div>
+            
+            <!-- Worksheet Tab -->
+            <div id="worksheet" class="tab-content">
+                <h2>Connecting Teaching Styles to Value Orientations</h2>
+                
+                <div class="info-box">
+                    <strong>Reflection Purpose:</strong> Your value orientation influences which teaching styles feel most natural to you. This worksheet helps you identify these connections and consider how to expand your teaching repertoire.
+                </div>
+                
+                <div class="worksheet">
+                    <h3>Part 1: Review Your Value Orientation</h3>
+                    <p>Based on your Value Orientation Inventory results, what was your primary orientation?</p>
+                    <textarea id="primaryOrientation" placeholder="Example: My primary value orientation was Social Responsibility. This means I emphasize..."></textarea>
+                </div>
+                
+                <div class="value-orientation">
+                    <h4>Disciplinary Mastery (DM)</h4>
+                    <p><strong>Focus:</strong> Subject matter expertise, skill development, performance excellence</p>
+                    <p><strong>Likely Teaching Style Preferences:</strong> Command (A), Practice (B), possibly Self-Check (D)</p>
+                    <p><strong>Reflection:</strong> If DM is your orientation, you may naturally gravitate toward structured, skill-focused approaches. How might styles like Guided Discovery (F) or Reciprocal (C) enhance your students' learning?</p>
+                    <textarea id="dm-reflection" placeholder="Your reflection on Disciplinary Mastery (if this is your orientation)..."></textarea>
+                </div>
+                
+                <div class="value-orientation">
+                    <h4>Learning Process (LP)</h4>
+                    <p><strong>Focus:</strong> How students learn, cognitive development, understanding concepts</p>
+                    <p><strong>Likely Teaching Style Preferences:</strong> Guided Discovery (F), Convergent Discovery (G), Reciprocal (C)</p>
+                    <p><strong>Reflection:</strong> If LP is your orientation, you likely enjoy problem-solving approaches. When might more direct instruction (Command or Practice) be necessary for elementary students?</p>
+                    <textarea id="lp-reflection" placeholder="Your reflection on Learning Process (if this is your orientation)..."></textarea>
+                </div>
+                
+                <div class="value-orientation">
+                    <h4>Self-Actualization (SA)</h4>
+                    <p><strong>Focus:</strong> Personal growth, creativity, individual potential, self-expression</p>
+                    <p><strong>Likely Teaching Style Preferences:</strong> Divergent Production (H), Learner Initiated (I), Inclusion (E)</p>
+                    <p><strong>Reflection:</strong> If SA is your orientation, you value student choice and creativity. How can you balance this with the need for fundamental skill development in elementary PE?</p>
+                    <textarea id="sa-reflection" placeholder="Your reflection on Self-Actualization (if this is your orientation)..."></textarea>
+                </div>
+                
+                <div class="value-orientation">
+                    <h4>Social Responsibility (SR)</h4>
+                    <p><strong>Focus:</strong> Cooperation, citizenship, helping others, social justice</p>
+                    <p><strong>Likely Teaching Style Preferences:</strong> Reciprocal (C), Inclusion (E), Convergent Discovery (G)</p>
+                    <p><strong>Reflection:</strong> If SR is your orientation, you emphasize social learning. How might incorporating more cognitive discovery styles enhance both social and academic learning?</p>
+                    <textarea id="sr-reflection" placeholder="Your reflection on Social Responsibility (if this is your orientation)..."></textarea>
+                </div>
+                
+                <div class="value-orientation">
+                    <h4>Ecological Integration (EI)</h4>
+                    <p><strong>Focus:</strong> Holistic development, mind-body connection, environmental awareness</p>
+                    <p><strong>Likely Teaching Style Preferences:</strong> May use variety depending on holistic goals; often Guided Discovery (F), Inclusion (E)</p>
+                    <p><strong>Reflection:</strong> If EI is your orientation, you see connections across domains. Which teaching styles best support this integrated approach for different learning objectives?</p>
+                    <textarea id="ei-reflection" placeholder="Your reflection on Ecological Integration (if this is your orientation)..."></textarea>
+                </div>
+                
+                <div class="worksheet">
+                    <h3>Part 2: Personal Growth Plan</h3>
+                    <p><strong>Question 1:</strong> Which teaching styles feel most comfortable to you based on your autobiography and value orientation? Why?</p>
+                    <textarea id="question1" placeholder="Consider your past experiences as a student, your beliefs about learning, and what feels natural..."></textarea>
+                    
+                    <p style="margin-top: 20px;"><strong>Question 2:</strong> Which teaching styles challenge you or feel uncomfortable? Why might that be?</p>
+                    <textarea id="question2" placeholder="Think about styles that conflict with your value orientation or feel unfamiliar..."></textarea>
+                    
+                    <p style="margin-top: 20px;"><strong>Question 3:</strong> Describe a specific elementary PE lesson scenario (K-5) where you would need to use a teaching style outside your comfort zone. What learning outcome would require this style?</p>
+                    <textarea id="question3" placeholder="Example: Teaching tumbling safety to kindergarteners might require Command style even if I prefer student-centered approaches..."></textarea>
+                    
+                    <p style="margin-top: 20px;"><strong>Question 4:</strong> How might your students benefit from experiencing variety across the spectrum? Consider different types of learners in your future classroom.</p>
+                    <textarea id="question4" placeholder="Think about students with different learning preferences, abilities, and needs..."></textarea>
+                    
+                    <p style="margin-top: 20px;"><strong>Question 5:</strong> Based on your reflections, identify TWO specific teaching styles from Mosston's Spectrum that you commit to developing. For each style, explain why it's important for you to develop and describe one concrete action you will take this semester.</p>
+                    <textarea id="question5" placeholder="Style 1: [Name]... Why it's important... Concrete action... Style 2: [Name]... Why it's important... Concrete action..."></textarea>
+                </div>
+                
+                <button class="btn" onclick="generateSubmission()" style="margin-right: 10px;">Generate Submission Document</button>
+                <button class="btn" onclick="copyToClipboard()" id="copyBtn" style="display: none; background: #00818F;">Copy All Text</button>
+                
+                <div id="outputDocument" style="display: none; margin-top: 20px; padding: 20px; background: white; border: 2px solid #592A8A; border-radius: 8px;">
+                    <h3 style="color: #592A8A; margin-bottom: 15px;">Your Complete Reflection - Ready to Submit</h3>
+                    <div class="info-box">
+                        <strong>Instructions:</strong> Click "Copy All Text" below, then paste into the Canvas assignment text box or into a Word document.
+                    </div>
+                    <div id="compiledText" style="white-space: pre-wrap; font-family: 'Times New Roman', serif; line-height: 1.8; padding: 20px; background: #f9f9f9; border-radius: 5px; max-height: 500px; overflow-y: auto;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizQuestions = [
+            {
+                question: "A teacher demonstrates a forward roll and asks students to perform it exactly as shown, with everyone starting and stopping on the teacher's signal. Which teaching style is being used?",
+                options: [
+                    "Style A: Command",
+                    "Style B: Practice",
+                    "Style C: Reciprocal",
+                    "Style F: Guided Discovery"
+                ],
+                correct: 0,
+                feedback: "This is Command style (A) because the teacher makes ALL decisions during pre-impact, impact, and post-impact phases. Students have no decision-making role."
+            },
+            {
+                question: "Students work in pairs practicing basketball free throws. One student shoots while the partner observes and provides feedback using a criteria sheet. Which style is this?",
+                options: [
+                    "Style B: Practice",
+                    "Style C: Reciprocal",
+                    "Style D: Self-Check",
+                    "Style E: Inclusion"
+                ],
+                correct: 1,
+                feedback: "This is Reciprocal style (C). The key indicator is students working with partners where one observes and provides feedback to the other using criteria."
+            },
+            {
+                question: "A teacher sets up a volleyball station with nets at three different heights. Students choose which height challenges them appropriately. Which teaching style does this represent?",
+                options: [
+                    "Style C: Reciprocal",
+                    "Style D: Self-Check",
+                    "Style E: Inclusion",
+                    "Style F: Guided Discovery"
+                ],
+                correct: 2,
+                feedback: "This is Inclusion style (E). The teacher designs multiple entry points (different heights) and students select the level appropriate for their ability."
+            },
+            {
+                question: "Which learning intention is PRIMARY when using Style F (Guided Discovery)?",
+                options: [
+                    "Physical: Motor skill acquisition",
+                    "Social: Working with others",
+                    "Cognitive: Discovery learning",
+                    "Physical: Fitness development"
+                ],
+                correct: 2,
+                feedback: "Guided Discovery (F) primarily targets cognitive learning. The teacher uses questions or tasks to guide students to discover the target concept or principle."
+            },
+            {
+                question: "A teacher asks students to 'create a new game using these three pieces of equipment that requires teamwork.' Which style is being used?",
+                options: [
+                    "Style E: Inclusion",
+                    "Style F: Guided Discovery",
+                    "Style G: Convergent Discovery (Divergent)",
+                    "Style H: Divergent Production"
+                ],
+                correct: 2,
+                feedback: "This is Convergent Discovery/Divergent style (G). Students must solve a problem independently through reasoning, though multiple solutions are possible. The teacher sets parameters but students discover solutions."
+            },
+            {
+                question: "Students practice dribbling at stations around the gym, working at their own pace. The teacher circulates and provides individual feedback. Which style is this?",
+                options: [
+                    "Style A: Command",
+                    "Style B: Practice",
+                    "Style D: Self-Check",
+                    "Style I: Learner Initiated"
+                ],
+                correct: 1,
+                feedback: "This is Practice style (B). Students carry out teacher-prescribed tasks but make decisions about pace and location during the impact phase. The teacher still controls what is practiced and provides the feedback."
+            },
+            {
+                question: "Which value orientation would MOST LIKELY align with frequent use of Reciprocal (C) and Inclusion (E) styles?",
+                options: [
+                    "Disciplinary Mastery",
+                    "Learning Process",
+                    "Self-Actualization",
+                    "Social Responsibility"
+                ],
+                correct: 3,
+                feedback: "Social Responsibility orientation emphasizes cooperation, helping others, and inclusive practices. Reciprocal style involves peer teaching and Inclusion ensures all students can participate successfully."
+            },
+            {
+                question: "In an elementary gymnastics lesson, the teacher asks: 'Can you find three different ways to travel across the mat?' Which style is being used?",
+                options: [
+                    "Style D: Self-Check",
+                    "Style F: Guided Discovery",
+                    "Style G: Convergent Discovery",
+                    "Style H: Divergent Production"
+                ],
+                correct: 3,
+                feedback: "This is Divergent Production style (H). The teacher provides a prompt that allows for multiple creative solutions. Students have freedom in planning and executing their responses."
+            },
+            {
+                question: "A teacher demonstrates proper stretching technique and has students check their own form against illustrated criteria cards. Which style is this?",
+                options: [
+                    "Style C: Reciprocal",
+                    "Style D: Self-Check",
+                    "Style E: Inclusion",
+                    "Style F: Guided Discovery"
+                ],
+                correct: 1,
+                feedback: "This is Self-Check style (D). Students assess their own performance against teacher-provided criteria, making post-impact decisions about their form."
+            },
+            {
+                question: "Why is it important for teachers to develop versatility across the Spectrum rather than using only their preferred style?",
+                options: [
+                    "Because some styles are better than others",
+                    "Because different learning objectives require different approaches",
+                    "Because administrators require variety",
+                    "Because students get bored easily"
+                ],
+                correct: 1,
+                feedback: "Versatility is essential because different learning objectives (physical, cognitive, social) require different teaching approaches. Additionally, diverse learners benefit from experiencing various styles. No single style is universally 'best.'"
+            }
+        ];
+
+        let selectedAnswers = new Array(quizQuestions.length).fill(null);
+        let attemptCount = 0;
+        let scores = [];
+
+        function showTab(tabName) {
+            const tabs = document.querySelectorAll('.tab');
+            const contents = document.querySelectorAll('.tab-content');
+            
+            tabs.forEach(tab => tab.classList.remove('active'));
+            contents.forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+            
+            if (tabName === 'quiz') {
+                initializeQuiz();
+            }
+        }
+
+        function toggleDetail(detailId) {
+            const detail = document.getElementById(detailId);
+            const allDetails = document.querySelectorAll('.style-detail');
+            
+            allDetails.forEach(d => {
+                if (d.id !== detailId) {
+                    d.classList.remove('show');
+                }
+            });
+            
+            detail.classList.toggle('show');
+        }
+
+        function initializeQuiz() {
+            const container = document.getElementById('quizContainer');
+            container.innerHTML = '';
+            
+            quizQuestions.forEach((q, index) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'quiz-question';
+                questionDiv.innerHTML = `
+                    <strong>Question ${index + 1}:</strong> ${q.question}
+                    <div class="quiz-options" id="options-${index}">
+                        ${q.options.map((option, optIndex) => `
+                            <div class="quiz-option" onclick="selectAnswer(${index}, ${optIndex})">
+                                ${option}
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="feedback" id="feedback-${index}"></div>
+                `;
+                container.appendChild(questionDiv);
+            });
+        }
+
+        function selectAnswer(questionIndex, optionIndex) {
+            const submitted = document.getElementById('submitQuiz').style.display === 'none';
+            if (submitted) return;
+            
+            selectedAnswers[questionIndex] = optionIndex;
+            
+            const options = document.querySelectorAll(`#options-${questionIndex} .quiz-option`);
+            options.forEach((opt, idx) => {
+                opt.classList.remove('selected');
+                if (idx === optionIndex) {
+                    opt.classList.add('selected');
+                }
+            });
+        }
+
+        function submitQuiz() {
+            attemptCount++;
+            let score = 0;
+            
+            quizQuestions.forEach((q, index) => {
+                const options = document.querySelectorAll(`#options-${index} .quiz-option`);
+                const feedback = document.getElementById(`feedback-${index}`);
+                
+                options.forEach((opt, optIndex) => {
+                    if (optIndex === q.correct) {
+                        opt.classList.add('correct');
+                    } else if (optIndex === selectedAnswers[index]) {
+                        opt.classList.add('incorrect');
+                    }
+                });
+                
+                if (selectedAnswers[index] === q.correct) {
+                    score++;
+                    feedback.innerHTML = `<strong>✓ Correct!</strong> ${q.feedback}`;
+                    feedback.className = 'feedback correct show';
+                } else {
+                    feedback.innerHTML = `<strong>✗ Incorrect.</strong> ${q.feedback}`;
+                    feedback.className = 'feedback incorrect show';
+                }
+            });
+            
+            scores.push(score);
+            const bestScore = Math.max(...scores);
+            
+            const scoreDisplay = document.getElementById('scoreDisplay');
+            document.getElementById('score').textContent = score;
+            document.getElementById('total').textContent = quizQuestions.length;
+            document.getElementById('attemptNumber').textContent = attemptCount;
+            scoreDisplay.style.display = 'block';
+            
+            if (attemptCount > 1) {
+                document.getElementById('bestScore').style.display = 'block';
+                document.getElementById('highScore').textContent = bestScore;
+                document.getElementById('highTotal').textContent = quizQuestions.length;
+            }
+            
+            document.getElementById('submitQuiz').style.display = 'none';
+            
+            if (attemptCount < 2) {
+                document.getElementById('resetQuiz').style.display = 'inline-block';
+            } else {
+                document.getElementById('finalMessage').style.display = 'inline-block';
+                document.getElementById('submissionInstructions').style.display = 'block';
+            }
+            
+            scoreDisplay.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function resetQuiz() {
+            selectedAnswers = new Array(quizQuestions.length).fill(null);
+            
+            const allOptions = document.querySelectorAll('.quiz-option');
+            allOptions.forEach(opt => {
+                opt.classList.remove('selected', 'correct', 'incorrect');
+            });
+            
+            const allFeedback = document.querySelectorAll('.feedback');
+            allFeedback.forEach(fb => {
+                fb.classList.remove('show');
+            });
+            
+            document.getElementById('submitQuiz').style.display = 'inline-block';
+            document.getElementById('resetQuiz').style.display = 'none';
+            
+            // Scroll to top of quiz for second attempt
+            document.getElementById('quizContainer').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Initialize quiz on page load if on quiz tab
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeQuiz();
+        });
+        
+        function generateSubmission() {
+            // Get all textarea values
+            const primaryOrientation = document.getElementById('primaryOrientation').value.trim();
+            const dmReflection = document.getElementById('dm-reflection').value.trim();
+            const lpReflection = document.getElementById('lp-reflection').value.trim();
+            const saReflection = document.getElementById('sa-reflection').value.trim();
+            const srReflection = document.getElementById('sr-reflection').value.trim();
+            const eiReflection = document.getElementById('ei-reflection').value.trim();
+            const question1 = document.getElementById('question1').value.trim();
+            const question2 = document.getElementById('question2').value.trim();
+            const question3 = document.getElementById('question3').value.trim();
+            const question4 = document.getElementById('question4').value.trim();
+            const question5 = document.getElementById('question5').value.trim();
+            
+            // Check if at least some content is filled in
+            if (!primaryOrientation && !question1 && !question2 && !question3 && !question4 && !question5) {
+                alert('Please complete at least some of the reflection questions before generating your submission document.');
+                return;
+            }
+            
+            // Compile the document
+            let compiledText = 'CONNECTING TEACHING STYLES TO VALUE ORIENTATIONS\n';
+            compiledText += 'Reflective Worksheet Assignment\n';
+            compiledText += 'KINE 3000 - Fall 2025\n';
+            compiledText += '=' .repeat(60) + '\n\n';
+            
+            compiledText += 'PART 1: VALUE ORIENTATION REVIEW\n';
+            compiledText += '-'.repeat(60) + '\n';
+            if (primaryOrientation) {
+                compiledText += primaryOrientation + '\n\n';
+            } else {
+                compiledText += '[Not completed]\n\n';
+            }
+            
+            compiledText += 'PART 2: VALUE ORIENTATION REFLECTION\n';
+            compiledText += '-'.repeat(60) + '\n';
+            
+            if (dmReflection) {
+                compiledText += 'Disciplinary Mastery (DM) Reflection:\n';
+                compiledText += dmReflection + '\n\n';
+            }
+            if (lpReflection) {
+                compiledText += 'Learning Process (LP) Reflection:\n';
+                compiledText += lpReflection + '\n\n';
+            }
+            if (saReflection) {
+                compiledText += 'Self-Actualization (SA) Reflection:\n';
+                compiledText += saReflection + '\n\n';
+            }
+            if (srReflection) {
+                compiledText += 'Social Responsibility (SR) Reflection:\n';
+                compiledText += srReflection + '\n\n';
+            }
+            if (eiReflection) {
+                compiledText += 'Ecological Integration (EI) Reflection:\n';
+                compiledText += eiReflection + '\n\n';
+            }
+            
+            if (!dmReflection && !lpReflection && !saReflection && !srReflection && !eiReflection) {
+                compiledText += '[No value orientation reflections completed]\n\n';
+            }
+            
+            compiledText += 'PART 3: PERSONAL GROWTH ANALYSIS\n';
+            compiledText += '-'.repeat(60) + '\n\n';
+            
+            compiledText += 'Question 1: Which teaching styles feel most comfortable to you based on your autobiography and value orientation? Why?\n';
+            compiledText += question1 ? question1 + '\n\n' : '[Not completed]\n\n';
+            
+            compiledText += 'Question 2: Which teaching styles challenge you or feel uncomfortable? Why might that be?\n';
+            compiledText += question2 ? question2 + '\n\n' : '[Not completed]\n\n';
+            
+            compiledText += 'Question 3: Describe a specific elementary PE lesson scenario (K-5) where you would need to use a teaching style outside your comfort zone. What learning outcome would require this style?\n';
+            compiledText += question3 ? question3 + '\n\n' : '[Not completed]\n\n';
+            
+            compiledText += 'Question 4: How might your students benefit from experiencing variety across the spectrum? Consider different types of learners in your future classroom.\n';
+            compiledText += question4 ? question4 + '\n\n' : '[Not completed]\n\n';
+            
+            compiledText += 'PART 4: PROFESSIONAL DEVELOPMENT COMMITMENT\n';
+            compiledText += '-'.repeat(60) + '\n\n';
+            
+            compiledText += 'Question 5: Based on your reflections, identify TWO specific teaching styles from Mosston\'s Spectrum that you commit to developing. For each style, explain why it\'s important for you to develop and describe one concrete action you will take this semester.\n';
+            compiledText += question5 ? question5 + '\n\n' : '[Not completed]\n\n';
+            
+            compiledText += '=' .repeat(60) + '\n';
+            compiledText += 'End of Reflection Assignment';
+            
+            // Display the compiled text
+            document.getElementById('compiledText').textContent = compiledText;
+            document.getElementById('outputDocument').style.display = 'block';
+            document.getElementById('copyBtn').style.display = 'inline-block';
+            
+            // Store in a global variable for copying
+            window.submissionText = compiledText;
+            
+            // Scroll to the output
+            document.getElementById('outputDocument').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        
+        function copyToClipboard() {
+            const textToCopy = window.submissionText;
+            
+            // Create a temporary textarea to copy from
+            const tempTextArea = document.createElement('textarea');
+            tempTextArea.value = textToCopy;
+            tempTextArea.style.position = 'fixed';
+            tempTextArea.style.left = '-9999px';
+            document.body.appendChild(tempTextArea);
+            
+            tempTextArea.select();
+            tempTextArea.setSelectionRange(0, 99999); // For mobile devices
+            
+            try {
+                document.execCommand('copy');
+                
+                // Change button text to show success
+                const copyBtn = document.getElementById('copyBtn');
+                const originalText = copyBtn.textContent;
+                copyBtn.textContent = '✓ Copied!';
+                copyBtn.style.background = '#51cf66';
+                
+                setTimeout(() => {
+                    copyBtn.textContent = originalText;
+                    copyBtn.style.background = '#00818F';
+                }, 2000);
+                
+            } catch (err) {
+                alert('Unable to copy automatically. Please manually select and copy the text above.');
+            }
+            
+            document.body.removeChild(tempTextArea);
+        }
+    </script>
+</body>
+</html>
